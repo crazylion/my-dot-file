@@ -36,6 +36,8 @@ ZSH_THEME=""
 # Re-add any you still need. rvm/nvm are lazy-loaded below instead of via plugin.
 plugins=(git brew pip ssh-agent git-flow)
 export LANG=zh_TW.UTF-8
+export EDITOR=nvim
+export VISUAL=nvim
 
 # Skip the compaudit permission check on every startup (was ~30ms). Safe on a
 # single-user machine where you control the completion dirs.
