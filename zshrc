@@ -87,22 +87,11 @@ source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 # they are never committed. See ~/.zsh_private.
 [ -f "$HOME/.zsh_private" ] && source "$HOME/.zsh_private"
 
-
-
 export NVM_DIR="$HOME/.nvm"
-# Lazy-load nvm: the real nvm.sh is only sourced the first time you call
-# nvm/node/npm/npx, instead of on every shell startup (was ~200ms+).
-_load_nvm() {
-  unset -f nvm node npm npx 2>/dev/null
-  [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-  [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
-}
-nvm()  { _load_nvm; nvm "$@"; }
-node() { _load_nvm; node "$@"; }
-npm()  { _load_nvm; npm "$@"; }
-npx()  { _load_nvm; npx "$@"; }
-
-
+# Load nvm eagerly. The lazy-load wrappers broke in non-interactive shells
+# (tools snapshot the node/npm wrappers but not _load_nvm -> infinite recursion).
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 
 # NOTE: the old load-nvmrc chpwd hook (auto-switch node version per .nvmrc on
 # every `cd`) was removed for startup speed. Run `nvm use` manually when needed.
@@ -111,7 +100,6 @@ npx()  { _load_nvm; npx "$@"; }
 ## Completion scripts setup. Remove the following line to uninstall
 [[ -f "$HOME/.dart-cli-completion/zsh-config.zsh" ]] && . "$HOME/.dart-cli-completion/zsh-config.zsh"
 ## [/Completion]
-
 
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f "$HOME/project/my-dot-file/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/project/my-dot-file/google-cloud-sdk/path.zsh.inc"; fi
@@ -149,3 +137,15 @@ alias rg='/opt/homebrew/bin/rg'
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 eval "$(starship init zsh)"
+
+export AGF_OPEN="code"
+agf() {
+  local dir
+  dir=$(node "$HOME/.agents/skills/agentflow/scripts/agf.js" "$@") || return 1
+  [ -n "$dir" ] && cd "$dir"
+  return 0
+}
+agf-looper() {
+  node "$HOME/.agents/skills/agentflow/scripts/looper.js" "$@"
+}
+export PATH="$HOME/.local/bin:$PATH"
