@@ -10,3 +10,8 @@ import = [
 # the same family automatically.
 size = 13.0
 normal = { family = "MesloLGS Nerd Font Mono" }
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"
